@@ -269,3 +269,39 @@ Not Yet Purchased:
 - FPV system
 - LiDAR
 - Battery
+# Next Plan (saved 2026-12-22, not started)
+
+
+Goal: a live 3D "aw" demo now, and a proven estimator before the custom FC ever drives motors.
+
+## Plan: Sensors (owned, working)
+- MPU-6050 IMU (0x68), BMP280 baro (0x76), QMC5883P compass (0x2C), NEO-6M GPS (3D fix) on the STM32F411 Black Pill.
+- ELRS receiver: named in the FC notes but not in the purchase list; confirm before relying on it.
+
+## Plan: Step 0: make the code testable
+- Fusion code as plain C, no Arduino headers, so it builds on the Mac and on the STM32.
+- Fix the broken host tests (old `../<module>.h` includes, Arduino.h): add an Arduino stub and correct paths.
+
+## Plan: Step 1: live 3D attitude view (about a week)
+- Mahony (or Madgwick) filter: gyro + accel + tilt-compensated compass, at 200-500 Hz on the STM32.
+- Calibrate gyro bias, accel offsets, compass hard/soft iron.
+- STM32 sends attitude over UART; an ESP32 (MAVLink-bridge style) forwards it over Wi-Fi.
+- Web page with a 3D drone that copies the board's tilt in real time.
+- Done when: tilt in hand matches on screen, yaw drift small over 5 minutes at rest.
+
+## Plan: Step 2: estimator vs ArduPilot EKF3 (the R&D)
+- Mount the sensor board on the S500 next to the Pixhawk; log raw sensors + estimates to SD or over Wi-Fi.
+- Fly normally on the Pixhawk (VLOS, green zone, usual rules).
+- Align by GPS time; compare roll/pitch/yaw and altitude against the Pixhawk log.
+- Done when: roll/pitch error within a few degrees in flight; know where it fails (vibration, yaw).
+
+## Plan: Step 3: altitude and position fusion
+- Baro + accel complementary/Kalman filter for altitude and climb rate (altitude hold input).
+- Add GPS for position; test short GPS dropouts with IMU dead reckoning.
+
+## Plan: Later, side builds
+- Variometer (BMP280 + desk-bot speaker), pocket compass/altimeter on the OLED.
+- Hand-tilt control of a simulated drone (ArduPilot SITL on Anvil) only.
+
+## Plan: Where it lives
+- `IOT/stm32_flight_controller/` (repo FC.git, personal SSH alias); commit and push each verified step.
